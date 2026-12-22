@@ -1,7 +1,7 @@
 
 // Fixer Agent - SonarFix Night Crew
 // ES module, designed for Omega orchestration.
-// Reads plan.json and demo-repo/findings.json.
+// Reads plan.json and demo-project/findings.json.
 // Requires explicit human approval before modifying source code.
 
 import fs from "node:fs";
@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = MODULE_DIR;
-const DEMO_REPO = path.join(REPO_ROOT, "demo-repo");
+const DEMO_REPO = path.join(REPO_ROOT, "demo-project");
 
 const PLAN_FILE = path.join(REPO_ROOT, "plan.json");
 const FINDINGS_FILE = path.join(DEMO_REPO, "findings.json");
@@ -38,8 +38,8 @@ function isPathInside(rootPath, candidatePath) {
   );
 }
 
-// Scout records filenames relative to demo-repo.
-// Example: app.js -> demo-repo/app.js
+// Scout records filenames relative to demo-project.
+// Example: app.js -> demo-project/app.js
 
 function resolveTargetPath(file) {
   if (typeof file !== "string" || !file.trim()) {
@@ -52,7 +52,7 @@ function resolveTargetPath(file) {
     throw new Error("Absolute source paths are not allowed");
   }
 
-  const demoPrefix = `demo-repo${path.sep}`;
+  const demoPrefix = `demo-project${path.sep}`;
 
   if (relativeName.toLowerCase().startsWith(demoPrefix.toLowerCase())) {
     relativeName = relativeName.slice(demoPrefix.length);
@@ -62,7 +62,7 @@ function resolveTargetPath(file) {
   const candidate = path.resolve(demoRootReal, relativeName);
 
   if (!isPathInside(demoRootReal, candidate)) {
-    throw new Error(`Path escapes demo-repo: ${file}`);
+    throw new Error(`Path escapes demo-project: ${file}`);
   }
 
   if (!fs.existsSync(candidate)) {
@@ -72,7 +72,7 @@ function resolveTargetPath(file) {
   const realCandidate = fs.realpathSync(candidate);
 
   if (!isPathInside(demoRootReal, realCandidate)) {
-    throw new Error(`Source resolves outside demo-repo: ${file}`);
+    throw new Error(`Source resolves outside demo-project: ${file}`);
   }
 
   if (!fs.statSync(realCandidate).isFile()) {
@@ -144,7 +144,7 @@ function normalizeFindingPath(value) {
   return value
     .replace(/\\/g, "/")
     .replace(/^\.\//, "")
-    .replace(/^demo-repo\//i, "");
+    .replace(/^demo-project\//i, "");
 }
 
 function findFindingByLine(findings, file, line) {
@@ -276,7 +276,7 @@ function generateProposedDiff(item, filePath, actualLine) {
   if (!isWithinRepo(filePath)) {
     return {
       patch: null,
-      error: "Target is outside demo-repo"
+      error: "Target is outside demo-project"
     };
   }
 
@@ -491,7 +491,7 @@ function applyPatch(patch) {
     return {
       success: false,
       applied: false,
-      message: "Path outside demo-repo blocked"
+      message: "Path outside demo-project blocked"
     };
   }
 
@@ -702,7 +702,7 @@ export async function fixPlan({
     }
 
     console.log(
-      `Loaded ${findings.length} findings from demo-repo/findings.json`
+      `Loaded ${findings.length} findings from demo-project/findings.json`
     );
 
   } catch (error) {
@@ -815,7 +815,7 @@ export async function fixPlan({
       continue;
     }
 
-    // Resolve app.js to demo-repo/app.js.
+    // Resolve app.js to demo-project/app.js.
 
     let targetPath;
 

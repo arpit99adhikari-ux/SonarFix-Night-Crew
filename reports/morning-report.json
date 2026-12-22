@@ -1,23 +1,23 @@
 {
-  "generatedAt": "2026-12-22T11:54:31.612Z",
+  "generatedAt": "2026-12-22T14:38:42.459Z",
   "project": "SonarFix-Night-Crew",
   "sourceFiles": {
-    "findings": "demo-repo\\findings.json",
+    "findings": "demo-project\\findings.json",
     "plan": "plan.json",
     "auditLog": "fix-log.jsonl"
   },
   "counts": {
-    "totalFindings": 4,
+    "totalFindings": 2,
     "priorities": {
-      "Critical": 1,
+      "Critical": 0,
       "High": 0,
-      "Medium": 1,
-      "Low": 2,
+      "Medium": 2,
+      "Low": 0,
       "Unspecified": 0
     },
     "statuses": {
       "Applied and verified": 0,
-      "Proposed; skipped by user": 2,
+      "Proposed; skipped by user": 0,
       "Rejected by user": 0,
       "Manual review required": 2,
       "Pending": 0,
@@ -31,44 +31,22 @@
   "findings": [
     {
       "file": "app.js",
-      "line": 3,
-      "issue": "Console log found",
-      "code": "console.log(\"Calculating total...\");",
-      "priority": "Low",
-      "action": "Remove or guard with process.env.NODE_ENV !== \"development\" check; review for sensitive data exposure.",
-      "approval": "Not required",
-      "status": "Proposed; skipped by user",
-      "latestOperation": "skipped_by_user"
-    },
-    {
-      "file": "app.js",
       "line": 5,
-      "issue": "Debugger statement found",
-      "code": "debugger;",
-      "priority": "Low",
-      "action": "Remove before promoting to production.",
-      "approval": "Not required",
-      "status": "Proposed; skipped by user",
-      "latestOperation": "skipped_by_user"
-    },
-    {
-      "file": "app.js",
-      "line": 9,
-      "issue": "TODO or FIXME comment found",
-      "code": "// TODO: Add proper input validation",
+      "issue": "Console log found",
+      "code": "console.log(\"Server running\");",
       "priority": "Medium",
-      "action": "Implement proper input validation per the TODO.",
+      "action": "Review manually",
       "approval": "Required",
       "status": "Manual review required",
       "latestOperation": "skipped_required_or_invalid"
     },
     {
       "file": "app.js",
-      "line": 15,
+      "line": 10,
       "issue": "Use of eval found",
-      "code": "eval(userInput);",
-      "priority": "Critical",
-      "action": "Immediately replace with a safe alternative (e.g., JSON.parse, validated function dispatch, or structured data handling). Treat all data as untrusted. Do not deploy until resolved.",
+      "code": "eval(req.query.name);",
+      "priority": "Medium",
+      "action": "Review manually",
       "approval": "Required",
       "status": "Manual review required",
       "latestOperation": "skipped_required_or_invalid"
@@ -77,57 +55,43 @@
   "latestRun": {
     "events": [
       {
-        "timestamp": "2026-12-22T11:54:29.586Z",
-        "operation": "skipped_by_user",
-        "file": "app.js",
-        "line": 3,
-        "issue": "Console log found"
-      },
-      {
-        "timestamp": "2026-12-22T11:54:31.548Z",
-        "operation": "skipped_by_user",
-        "file": "app.js",
-        "line": 5,
-        "issue": "Debugger statement found"
-      },
-      {
-        "timestamp": "2026-12-22T11:54:31.550Z",
+        "timestamp": "2026-12-22T14:38:42.376Z",
         "operation": "skipped_required_or_invalid",
         "file": "app.js",
-        "line": 9,
-        "issue": "TODO or FIXME comment found",
+        "line": 5,
+        "issue": "Console log found",
         "approval": "Required"
       },
       {
-        "timestamp": "2026-12-22T11:54:31.551Z",
+        "timestamp": "2026-12-22T14:38:42.376Z",
         "operation": "skipped_required_or_invalid",
         "file": "app.js",
-        "line": 15,
+        "line": 10,
         "issue": "Use of eval found",
         "approval": "Required"
       },
       {
-        "timestamp": "2026-12-22T11:54:31.553Z",
+        "timestamp": "2026-12-22T14:38:42.379Z",
         "operation": "fixer_complete",
         "summary": {
-          "total": 4,
+          "total": 2,
           "skipped_required": 2,
-          "processed": 2,
+          "processed": 0,
           "applied": 0,
           "rejected": 0,
-          "skipped_by_user": 2,
+          "skipped_by_user": 0,
           "errors": 0
         },
-        "plan_items": 4
+        "plan_items": 2
       }
     ],
     "fixerSummary": {
-      "total": 4,
+      "total": 2,
       "skipped_required": 2,
-      "processed": 2,
+      "processed": 0,
       "applied": 0,
       "rejected": 0,
-      "skipped_by_user": 2,
+      "skipped_by_user": 0,
       "errors": 0
     }
   }

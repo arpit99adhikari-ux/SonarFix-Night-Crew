@@ -1,34 +1,18 @@
 [
   {
     "file": "app.js",
-    "line": 3,
-    "issue": "Console log found",
-    "priority": "Low",
-    "action": "Remove or guard with process.env.NODE_ENV !== \"development\" check; review for sensitive data exposure.",
-    "approval": "Not required"
-  },
-  {
-    "file": "app.js",
     "line": 5,
-    "issue": "Debugger statement found",
-    "priority": "Low",
-    "action": "Remove before promoting to production.",
-    "approval": "Not required"
-  },
-  {
-    "file": "app.js",
-    "line": 9,
-    "issue": "TODO or FIXME comment found",
+    "issue": "Console log found",
     "priority": "Medium",
-    "action": "Implement proper input validation per the TODO.",
+    "action": "Review manually",
     "approval": "Required"
   },
   {
     "file": "app.js",
-    "line": 15,
+    "line": 10,
     "issue": "Use of eval found",
-    "priority": "Critical",
-    "action": "Immediately replace with a safe alternative (e.g., JSON.parse, validated function dispatch, or structured data handling). Treat all data as untrusted. Do not deploy until resolved.",
+    "priority": "Medium",
+    "action": "Review manually",
     "approval": "Required"
   }
 ]

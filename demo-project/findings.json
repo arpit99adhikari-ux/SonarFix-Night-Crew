@@ -1,0 +1,14 @@
+[
+  {
+    "file": "app.js",
+    "line": 5,
+    "issue": "Console log found",
+    "code": "console.log(\"Server running\");"
+  },
+  {
+    "file": "app.js",
+    "line": 10,
+    "issue": "Use of eval found",
+    "code": "eval(req.query.name);"
+  }
+]

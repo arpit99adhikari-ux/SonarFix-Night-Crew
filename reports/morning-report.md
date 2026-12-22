@@ -1,39 +1,35 @@
 # SonarFix Night Crew — Morning Report
 
-**Generated:** 22/12/2026, 5:24:31 pm  
+**Generated:** 22/12/2026, 8:08:42 pm  
 **Project:** SonarFix-Night-Crew  
 **Report scope:** Latest Fixer run and current Scout/Planner data
 
 ## Executive summary
 
-- **Findings detected:** 4
-- **Critical:** 1 · **High:** 0 · **Medium:** 1 · **Low:** 2
+- **Findings detected:** 2
+- **Critical:** 0 · **High:** 0 · **Medium:** 2 · **Low:** 0
 - **Manual approval required:** 2
 - **Repairs applied and verified in latest run:** 0
-- **Proposals skipped by user:** 2
+- **Proposals skipped by user:** 0
 - **Items needing attention:** 0
 
 ## Finding-by-finding status
 
 | File | Line | Priority | Issue | Approval | Latest status |
 |---|---:|---|---|---|---|
-| app.js | 3 | Low | Console log found | Not required | Proposed; skipped by user |
-| app.js | 5 | Low | Debugger statement found | Not required | Proposed; skipped by user |
-| app.js | 9 | Medium | TODO or FIXME comment found | Required | Manual review required |
-| app.js | 15 | Critical | Use of eval found | Required | Manual review required |
+| app.js | 5 | Medium | Console log found | Required | Manual review required |
+| app.js | 10 | Medium | Use of eval found | Required | Manual review required |
 
 ## Recommended next actions
 
-1. **Address critical findings first.** Use of eval found (app.js:15).
-2. **Complete manual security/quality review** for: TODO or FIXME comment found (app.js:9); Use of eval found (app.js:15).
-3. **Revisit skipped proposals** when ready to approve or reject them: Console log found (app.js:3); Debugger statement found (app.js:5).
+1. **Complete manual security/quality review** for: Console log found (app.js:5); Use of eval found (app.js:10).
 
 ## Latest Fixer run
 
-- **Audit events in latest run window:** 5
-- **Audit log entries parsed overall:** 45
+- **Audit events in latest run window:** 3
+- **Audit log entries parsed overall:** 64
 - **Malformed JSONL lines:** 0
-- **Last recorded Fixer summary:** {"total":4,"skipped_required":2,"processed":2,"applied":0,"rejected":0,"skipped_by_user":2,"errors":0}
+- **Last recorded Fixer summary:** {"total":2,"skipped_required":2,"processed":0,"applied":0,"rejected":0,"skipped_by_user":0,"errors":0}
 
 ## Notes
 

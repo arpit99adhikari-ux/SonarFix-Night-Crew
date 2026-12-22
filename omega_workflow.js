@@ -135,7 +135,7 @@ async function runNodeFile(filename, args = []) {
 
 const scoutTool = tool({
   name: "run_scout",
-  description: "Run Scout to scan demo-repo and generate findings.",
+  description: "Run Scout to scan demo-project and generate findings.",
 
   inputSchema: {
     type: "object",
@@ -147,7 +147,7 @@ const scoutTool = tool({
     return await runAgentWithJournal("scout", async () => {
       console.log("\n========== SCOUT ==========");
 
-      return await runNodeFile("scout.js", ["demo-repo"]);
+      return await runNodeFile("scout.js", ["demo-project"]);
     });
   }
 });

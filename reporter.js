@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 const MODULE_DIR = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = MODULE_DIR;
 
-const FINDINGS_FILE = path.join(REPO_ROOT, "demo-repo", "findings.json");
+const FINDINGS_FILE = path.join(REPO_ROOT, "demo-project", "findings.json");
 const PLAN_FILE = path.join(REPO_ROOT, "plan.json");
 const LOG_FILE = path.join(REPO_ROOT, "fix-log.jsonl");
 
@@ -74,7 +74,7 @@ function normalizeFile(value) {
   return value
     .replace(/\\/g, "/")
     .replace(/^\.\//, "")
-    .replace(/^demo-repo\//i, "");
+    .replace(/^demo-project\//i, "");
 }
 
 function findingKey(file, line) {
