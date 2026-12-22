@@ -43,9 +43,35 @@ function createSession() {
   };
 }
 
+function shouldResumeWorkflow() {
+  const workflowJournal = path.join(ROOT, "workflow-journal.json");
+
+  if (!fs.existsSync(workflowJournal)) {
+    return false;
+  }
+
+  try {
+    const saved = JSON.parse(fs.readFileSync(workflowJournal, "utf8"));
+
+    // Resume only an unfinished journal. A completed prior cycle must start fresh.
+    return (
+      saved.status !== "completed" &&
+      saved.agents &&
+      Object.keys(saved.agents).length > 0
+    );
+  } catch (error) {
+    console.error("Could not read workflow journal; refusing automatic resume:", error.message);
+    return false;
+  }
+}
+
 function runWorkflow() {
   return new Promise(resolve => {
-    const child = spawn(process.execPath, [WORKFLOW], {
+    const args = shouldResumeWorkflow()
+      ? [WORKFLOW, "--resume"]
+      : [WORKFLOW];
+
+    const child = spawn(process.execPath, args, {
       cwd: ROOT,
       stdio: "inherit"
     });
