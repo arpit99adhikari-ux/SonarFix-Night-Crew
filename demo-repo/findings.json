@@ -1,0 +1,26 @@
+[
+  {
+    "file": "app.js",
+    "line": 3,
+    "issue": "Console log found",
+    "code": "console.log(\"Calculating total...\");"
+  },
+  {
+    "file": "app.js",
+    "line": 5,
+    "issue": "Debugger statement found",
+    "code": "debugger;"
+  },
+  {
+    "file": "app.js",
+    "line": 9,
+    "issue": "TODO or FIXME comment found",
+    "code": "// TODO: Add proper input validation"
+  },
+  {
+    "file": "app.js",
+    "line": 15,
+    "issue": "Use of eval found",
+    "code": "eval(userInput);"
+  }
+]

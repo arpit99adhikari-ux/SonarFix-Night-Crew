@@ -1,0 +1,134 @@
+{
+  "generatedAt": "2026-12-22T11:54:31.612Z",
+  "project": "SonarFix-Night-Crew",
+  "sourceFiles": {
+    "findings": "demo-repo\\findings.json",
+    "plan": "plan.json",
+    "auditLog": "fix-log.jsonl"
+  },
+  "counts": {
+    "totalFindings": 4,
+    "priorities": {
+      "Critical": 1,
+      "High": 0,
+      "Medium": 1,
+      "Low": 2,
+      "Unspecified": 0
+    },
+    "statuses": {
+      "Applied and verified": 0,
+      "Proposed; skipped by user": 2,
+      "Rejected by user": 0,
+      "Manual review required": 2,
+      "Pending": 0,
+      "Needs attention": 0,
+      "Other": 0
+    },
+    "manualApprovalRequired": 2,
+    "verifiedRepairs": 0,
+    "malformedAuditLines": 0
+  },
+  "findings": [
+    {
+      "file": "app.js",
+      "line": 3,
+      "issue": "Console log found",
+      "code": "console.log(\"Calculating total...\");",
+      "priority": "Low",
+      "action": "Remove or guard with process.env.NODE_ENV !== \"development\" check; review for sensitive data exposure.",
+      "approval": "Not required",
+      "status": "Proposed; skipped by user",
+      "latestOperation": "skipped_by_user"
+    },
+    {
+      "file": "app.js",
+      "line": 5,
+      "issue": "Debugger statement found",
+      "code": "debugger;",
+      "priority": "Low",
+      "action": "Remove before promoting to production.",
+      "approval": "Not required",
+      "status": "Proposed; skipped by user",
+      "latestOperation": "skipped_by_user"
+    },
+    {
+      "file": "app.js",
+      "line": 9,
+      "issue": "TODO or FIXME comment found",
+      "code": "// TODO: Add proper input validation",
+      "priority": "Medium",
+      "action": "Implement proper input validation per the TODO.",
+      "approval": "Required",
+      "status": "Manual review required",
+      "latestOperation": "skipped_required_or_invalid"
+    },
+    {
+      "file": "app.js",
+      "line": 15,
+      "issue": "Use of eval found",
+      "code": "eval(userInput);",
+      "priority": "Critical",
+      "action": "Immediately replace with a safe alternative (e.g., JSON.parse, validated function dispatch, or structured data handling). Treat all data as untrusted. Do not deploy until resolved.",
+      "approval": "Required",
+      "status": "Manual review required",
+      "latestOperation": "skipped_required_or_invalid"
+    }
+  ],
+  "latestRun": {
+    "events": [
+      {
+        "timestamp": "2026-12-22T11:54:29.586Z",
+        "operation": "skipped_by_user",
+        "file": "app.js",
+        "line": 3,
+        "issue": "Console log found"
+      },
+      {
+        "timestamp": "2026-12-22T11:54:31.548Z",
+        "operation": "skipped_by_user",
+        "file": "app.js",
+        "line": 5,
+        "issue": "Debugger statement found"
+      },
+      {
+        "timestamp": "2026-12-22T11:54:31.550Z",
+        "operation": "skipped_required_or_invalid",
+        "file": "app.js",
+        "line": 9,
+        "issue": "TODO or FIXME comment found",
+        "approval": "Required"
+      },
+      {
+        "timestamp": "2026-12-22T11:54:31.551Z",
+        "operation": "skipped_required_or_invalid",
+        "file": "app.js",
+        "line": 15,
+        "issue": "Use of eval found",
+        "approval": "Required"
+      },
+      {
+        "timestamp": "2026-12-22T11:54:31.553Z",
+        "operation": "fixer_complete",
+        "summary": {
+          "total": 4,
+          "skipped_required": 2,
+          "processed": 2,
+          "applied": 0,
+          "rejected": 0,
+          "skipped_by_user": 2,
+          "errors": 0
+        },
+        "plan_items": 4
+      }
+    ],
+    "fixerSummary": {
+      "total": 4,
+      "skipped_required": 2,
+      "processed": 2,
+      "applied": 0,
+      "rejected": 0,
+      "skipped_by_user": 2,
+      "errors": 0
+    }
+  }
+}
