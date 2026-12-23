@@ -618,9 +618,10 @@ function applyPatch(patch) {
 // Omega can call fixPlan() directly.
 
 export async function fixPlan({
-  approvalHandler = requestUserApproval
+  approvalHandler = requestUserApproval,
+  planItems: providedPlanItems,
+  findings: providedFindings
 } = {}) {
-
   console.log("\n\nSonarFix Night Crew - Fixer Agent\n");
   console.log("=".repeat(50));
 
@@ -641,9 +642,17 @@ export async function fixPlan({
   // LOAD PLAN
   // ----------------------------------------------------------
 
-  let planItems;
+ let planItems;
 
-  try {
+try {
+  if (providedPlanItems !== undefined) {
+    if (!Array.isArray(providedPlanItems)) {
+      throw new Error("Provided plan items must be an array");
+    }
+
+    planItems = providedPlanItems;
+
+  } else {
     if (!fs.existsSync(PLAN_FILE)) {
       logFix("plan_not_found", {
         path: PLAN_FILE
@@ -658,35 +667,41 @@ export async function fixPlan({
     planItems = JSON.parse(
       fs.readFileSync(PLAN_FILE, "utf8")
     );
-
-    if (!Array.isArray(planItems)) {
-      throw new Error("plan.json must contain an array");
-    }
-
-    console.log(
-      `Loaded ${planItems.length} items from plan.json`
-    );
-
-  } catch (error) {
-
-    logFix("plan_parse_error", {
-      reason: error.message
-    });
-
-    return {
-      success: false,
-      error: "plan_parse_error",
-      message: error.message
-    };
   }
+
+  if (!Array.isArray(planItems)) {
+    throw new Error("plan.json must contain an array");
+  }
+
+  console.log(`Loaded ${planItems.length} items from plan.json`);
+
+} catch (error) {
+  logFix("plan_parse_error", {
+    reason: error.message
+  });
+
+  return {
+    success: false,
+    error: "plan_parse_error",
+    message: error.message
+  };
+}
 
   // ----------------------------------------------------------
   // LOAD FINDINGS
   // ----------------------------------------------------------
 
-  let findings;
+ let findings;
 
-  try {
+try {
+  if (providedFindings !== undefined) {
+    if (!Array.isArray(providedFindings)) {
+      throw new Error("Provided findings must be an array");
+    }
+
+    findings = providedFindings;
+
+  } else {
     if (!fs.existsSync(FINDINGS_FILE)) {
       logFix("findings_not_found", {
         path: FINDINGS_FILE
@@ -701,28 +716,27 @@ export async function fixPlan({
     findings = JSON.parse(
       fs.readFileSync(FINDINGS_FILE, "utf8")
     );
-
-    if (!Array.isArray(findings)) {
-      throw new Error("findings.json must contain an array");
-    }
-
-    console.log(
-      `Loaded ${findings.length} findings from demo-project/findings.json`
-    );
-
-  } catch (error) {
-
-    logFix("findings_parse_error", {
-      reason: error.message
-    });
-
-    return {
-      success: false,
-      error: "findings_parse_error",
-      message: error.message
-    };
   }
 
+  if (!Array.isArray(findings)) {
+    throw new Error("findings.json must contain an array");
+  }
+
+  console.log(
+    `Loaded ${findings.length} findings from demo-project/findings.json`
+  );
+
+} catch (error) {
+  logFix("findings_parse_error", {
+    reason: error.message
+  });
+
+  return {
+    success: false,
+    error: "findings_parse_error",
+    message: error.message
+  };
+}
   // ----------------------------------------------------------
   // RESULTS
   // ----------------------------------------------------------
@@ -736,7 +750,6 @@ export async function fixPlan({
     skipped_by_user: 0,
     errors: 0
   };
-
   // ----------------------------------------------------------
   // PROCESS EACH PLAN ITEM
   // ----------------------------------------------------------

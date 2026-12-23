@@ -25,7 +25,38 @@ function testSource(source, issue) {
 }
 
 test("Fixer skips items that require human approval", async () => {
-  const result = await fixPlan();
+  const testPlan = [
+    {
+      file: "app.js",
+      line: 6,
+      issue: "Console log found",
+      approval: "Required"
+    },
+    {
+      file: "app.js",
+      line: 10,
+      issue: "Debugger statement found",
+      approval: "Required"
+    }
+  ];
+
+  const testFindings = [
+    {
+      file: "app.js",
+      line: 6,
+      issue: "Console log found"
+    },
+    {
+      file: "app.js",
+      line: 10,
+      issue: "Debugger statement found"
+    }
+  ];
+
+  const result = await fixPlan({
+    planItems: testPlan,
+    findings: testFindings
+  });
 
   assert.equal(result.success, true);
   assert.equal(result.summary.total, 2);
