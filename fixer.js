@@ -212,7 +212,8 @@ function lineMatchesIssue(sourceLine, issue) {
   }
 
   if (issueLower.includes("debugger")) {
-    return /^\s*debugger\s*;?\s*$/.test(sourceLine);
+    const trimmedLine = sourceLine.trim();
+    return trimmedLine === "debugger" || trimmedLine === "debugger;";
   }
 
   if (
@@ -318,7 +319,11 @@ function generateProposedDiff(item, filePath, actualLine) {
       // Only comment out a standalone console.log statement.
       // Do not discard other statements on the same line.
 
-      if (!/^\s*console\s*\.\s*log\s*\(.*\)\s*;?\s*$/.test(before)) {
+      const trimmedStatement = before.trim();
+      const compactStatement = trimmedStatement.replaceAll(" ", "").replaceAll("\t", "");
+      const startsWithConsoleLog = compactStatement.startsWith("console.log(");
+      const endsWithCall = compactStatement.endsWith(")") || compactStatement.endsWith(");");
+      if (!startsWithConsoleLog || !endsWithCall) {
         return {
           patch: null,
           error: "console.log is not a standalone statement; manual edit required"
