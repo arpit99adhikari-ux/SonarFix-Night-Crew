@@ -7,7 +7,6 @@ app.get("/", (req, res) => {
 });
 
 app.get("/user", (req, res) => {
-    eval(req.query.name);
     res.send("User endpoint");
 });
 
