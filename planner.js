@@ -115,7 +115,7 @@ Rules:
 	  // Strip Markdown formatting (**, backticks, extra whitespace)
 	  let normalized = String(value).replace(/\*\*/g, '').replace(/`/g, '').trim();
 	  // General whitespace cleanup
-	  normalized = normalized.replace(/^\s+|\s+$/g, '');
+	 normalized = normalized.trim();
 	  if (type === 'priority') {
 	    // Normalize to Lowercase and validate against allowed values
 	    normalized = normalized.toLowerCase();
