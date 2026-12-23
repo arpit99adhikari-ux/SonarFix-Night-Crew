@@ -1,59 +1,183 @@
+
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const FINDINGS_FILE = path.join(
-  process.cwd(),
-  "demo-project",
-  "findings.json"
-);
-
-const apiKey = process.env.NVIDIA_API_KEY;
-
-function safeLog(value) {
+export function safeLog(value) {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  return String(text ?? "").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(9), " ");
+  return String(text ?? "")
+    .replaceAll("\r", " ")
+    .replaceAll("\n", " ")
+    .replaceAll("\t", " ");
 }
 
-async function createPlan() {
-  if (!apiKey) {
-    console.log("NVIDIA API key not found.");
-    return;
+function normalizePlanValue(value, type) {
+  if (value === null || value === undefined) return null;
+
+  let normalized = String(value)
+    .replace(/\*\*/g, "")
+    .replace(/`/g, "")
+    .trim();
+
+  if (type === "priority") {
+    normalized = normalized.toLowerCase();
+    if (["critical", "high", "medium", "low"].includes(normalized)) {
+      return normalized.charAt(0).toUpperCase() + normalized.slice(1);
+    }
+    return "Medium";
   }
 
-  if (!fs.existsSync(FINDINGS_FILE)) {
-    console.log("findings.json not found.");
-    console.log("Run Scout first: node scout.js demo-project");
-    return;
+  if (type === "approval") {
+    normalized = normalized.toLowerCase();
+    if (normalized === "required") return "Required";
+    if (normalized === "not required") return "Not required";
+    return "Required";
   }
 
-  const findings = JSON.parse(
-    fs.readFileSync(FINDINGS_FILE, "utf8")
+  return normalized;
+}
+
+function defaultPlan(findings, manualReview = false) {
+  return findings.map(f => ({
+    file: f.file,
+    line: f.line,
+    issue: f.issue,
+    priority: manualReview ? null : "Medium",
+    action: manualReview ? null : "Review manually",
+    approval: "Required",
+    ...(manualReview ? { manualReview: true } : {})
+  }));
+}
+
+function parsePlan(answer, findings) {
+  const tableMatch = answer.match(/^\|[^\r\n]*\|(?:\r?\n\|[^\r\n]*\|)+/m);
+
+  if (!tableMatch) {
+    return defaultPlan(findings, true);
+  }
+
+  const tableLines = tableMatch[0].split(/\r?\n/);
+  const headers = tableLines[0].split("|").map(c => c.trim());
+  const getIndex = name =>
+    headers.findIndex(h => h.toLowerCase() === name.toLowerCase());
+
+  const indexes = {
+    file: getIndex("File"),
+    line: getIndex("Line"),
+    priority: getIndex("Priority"),
+    action: getIndex("Action"),
+    approval: getIndex("Approval")
+  };
+
+  const rowMap = new Map();
+
+  for (let i = 2; i < tableLines.length; i++) {
+    const cells = tableLines[i].split("|").map(c => c.trim());
+    const get = index =>
+      index >= 0 && index < cells.length ? cells[index] : null;
+
+    const file = get(indexes.file);
+    const line = get(indexes.line);
+
+    if (file === null || line === null || !file || !line) continue;
+
+    rowMap.set(`${file}:${line}`, {
+      priority: normalizePlanValue(get(indexes.priority), "priority"),
+      action: normalizePlanValue(get(indexes.action), "action"),
+      approval: normalizePlanValue(get(indexes.approval), "approval")
+    });
+  }
+
+  return findings.map(f => {
+    const entry = rowMap.get(`${f.file}:${f.line}`) || {};
+
+    let priority = entry.priority || "Medium";
+    let action = entry.action || "Review manually";
+    let approval = entry.approval || "Required";
+
+    const issue = (f.issue || "").toLowerCase();
+    const code = f.code || "";
+
+    if (issue.includes("eval") || code.includes("eval(")) {
+      approval = "Required";
+    }
+
+    return {
+      file: f.file,
+      line: f.line,
+      issue: f.issue,
+      priority,
+      action,
+      approval
+    };
+  });
+}
+
+export async function createPlan({
+  workspaceRoot = process.cwd(),
+  apiKey = process.env.NVIDIA_API_KEY,
+  fetchImpl = fetch,
+  logger = console
+} = {}) {
+  const findingsFile = path.join(
+    workspaceRoot,
+    "demo-project",
+    "findings.json"
   );
+  const planFile = path.join(workspaceRoot, "plan.json");
+
+  if (!apiKey) {
+    logger.log("NVIDIA API key not found.");
+    return null;
+  }
+
+  if (!fs.existsSync(findingsFile)) {
+    logger.log("findings.json not found.");
+    logger.log("Run Scout first: node scout.js demo-project");
+    return null;
+  }
+
+  let findings;
+
+  try {
+    findings = JSON.parse(fs.readFileSync(findingsFile, "utf8"));
+  } catch (error) {
+    logger.error("Could not read findings:", error.message);
+    return null;
+  }
+
+  if (!Array.isArray(findings)) {
+    logger.error("Findings file must contain an array.");
+    return null;
+  }
 
   if (findings.length === 0) {
-    console.log("No findings to prioritise.");
-    return;
+    logger.log("No findings to prioritise.");
+    return [];
   }
 
-  console.log("\n🌙 SONARFIX NIGHT CREW");
-  console.log("🧠 Planner is reading Scout's findings...");
-  console.log(`📋 Received ${findings.length} findings.\n`);
+  logger.log("\n🌙 SONARFIX NIGHT CREW");
+  logger.log("🧠 Planner is reading Scout's findings...");
+  logger.log(`📋 Received ${findings.length} findings.\n`);
 
-  const response = await fetch(
-    "https://integrate.api.nvidia.com/v1/chat/completions",
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        model: "nvidia/nemotron-3.5-lightning-30b-a3b",
-        messages: [
-          {
-            role: "system",
-           content: `You are Planner in SonarFix Night Crew.
+  let response;
+
+  try {
+    response = await fetchImpl(
+      "https://integrate.api.nvidia.com/v1/chat/completions",
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          model: "nvidia/nemotron-3.5-lightning-30b-a3b",
+          messages: [
+            {
+              role: "system",
+              content: `You are Planner in SonarFix Night Crew.
 
 Analyze every supplied code finding.
 
@@ -69,162 +193,72 @@ Rules:
 - Approval must be exactly Required or Not required.
 - eval with user input must be Critical and Required.
 - Never claim fixes have been applied.`
-          },
-          {
-            role: "user",
-            content: JSON.stringify(findings, null, 2)
-          }
-        ],
-        max_tokens: 2000
-      })
-    }
-  );
-
-  const data = await response.json();
+            },
+            {
+              role: "user",
+              content: JSON.stringify(findings, null, 2)
+            }
+          ],
+          max_tokens: 2000
+        })
+      }
+    );
+  } catch (error) {
+    logger.error("Planner API request failed:", error.message);
+    const plan = defaultPlan(findings);
+    fs.writeFileSync(planFile, JSON.stringify(plan, null, 2));
+    return plan;
+  }
 
   if (!response.ok) {
-    console.log("NVIDIA API request failed. Details were not printed for security.");
-    // Write plan.json with default values
-    const defaultPlanItems = findings.map(f => ({
-      file: f.file,
-      line: f.line,
-      issue: f.issue,
-      priority: "Medium",
-      action: "Review manually",
-      approval: "Required"
-    }));
-    fs.writeFileSync(
-      path.join(process.cwd(), "plan.json"),
-      JSON.stringify(defaultPlanItems, null, 2)
-    );
-    return;
+    logger.log("NVIDIA API request failed. Details were not printed for security.");
+    const plan = defaultPlan(findings);
+    fs.writeFileSync(planFile, JSON.stringify(plan, null, 2));
+    return plan;
+  }
+
+  let data;
+
+  try {
+    data = await response.json();
+  } catch (error) {
+    logger.error("Could not read NVIDIA response:", error.message);
+    const plan = defaultPlan(findings);
+    fs.writeFileSync(planFile, JSON.stringify(plan, null, 2));
+    return plan;
   }
 
   const answer = data.choices?.[0]?.message?.content;
 
-  // --- begin parsing block ---
-  // Helper: turn a "│ … │ … │" column into a trimmed string
-	function colValue(rowCells, headerIdx) {
-	  const cells = rowCells.map(c => c.trim());
-	  return headerIdx >= 0 && headerIdx < cells.length ? cells[headerIdx] : null;
-	}
-
-  // Helper: normalize plan values (strip Markdown, normalize priority/approval)
-	function normalizePlanValue(value, type) {
-	  if (value === null || value === undefined) return null;
-	  // Strip Markdown formatting (**, backticks, extra whitespace)
-	  let normalized = String(value).replace(/\*\*/g, '').replace(/`/g, '').trim();
-	  // General whitespace cleanup
-	 normalized = normalized.trim();
-	  if (type === 'priority') {
-	    // Normalize to Lowercase and validate against allowed values
-	    normalized = normalized.toLowerCase();
-	    if (['critical', 'high', 'medium', 'low'].includes(normalized)) {
-	      return normalized.charAt(0).toUpperCase() + normalized.slice(1);
-	    }
-	    return 'Medium'; // default fallback
-	  }
-	  if (type === 'approval') {
-	    normalized = normalized.toLowerCase();
-	    if (normalized === 'required') return 'Required';
-	    if (normalized === 'not required') return 'Not required';
-	    return 'Required'; // default fallback for security
-	  }
-	  return normalized;
-	}
-
-	// 1️⃣ Locate the Markdown table in the answer text
-	const tableMatch = answer.match(/^\|[^\r\n]*\|(?:\r?\n\|[^\r\n]*\|)+/m);
-	if (!tableMatch) {
-	  const fallbackItems = findings.map(f => ({
-	    file: f.file,
-	    line: f.line,
-	    issue: f.issue,
-	    priority: null,
-	    action: null,
-	    approval: "Required",
-	    manualReview: true
-	  }));
-	  fs.writeFileSync(
-	    path.join(process.cwd(), "plan.json"),
-	    JSON.stringify(fallbackItems, null, 2)
-	  );
-	  console.log("⚠️ No Markdown table found in planner answer – all items marked for manual review.");
-	} else {
-	  const tableLines = tableMatch[0].split('\n');
-	  const headerRow = tableLines[0];
-	  const headerCells = headerRow.split('|').map(c => c.trim().replace(/^\/$/, ''));
-	  const getIdx = name => {
-	    const lower = headerCells.map(h => h.toLowerCase()).indexOf(name.toLowerCase());
-	    return lower;
-	  };
-	  const idxFile   = getIdx('File');
-	  const idxLine   = getIdx('Line');
-	  const idxPriority = getIdx('Priority');
-	  const idxAction   = getIdx('Action');
-	  const idxApproval = getIdx('Approval');
-	  const rowMap = new Map();
-	  for (let i = 2; i < tableLines.length; i++) {
-	    const line = tableLines[i].trim();
-	    if (!line.startsWith('|')) continue;
-	    const cells = line.split('|').map(c => c.trim().replace(/^\/$/, ''));
-	    const file   = colValue(cells, idxFile);
-	    const lineNum = colValue(cells, idxLine);
-	    const priority = normalizePlanValue(colValue(cells, idxPriority), 'priority');
-	    const action   = normalizePlanValue(colValue(cells, idxAction), 'action');
-	    const approval = normalizePlanValue(colValue(cells, idxApproval), 'approval');
-	    if (file !== null && lineNum !== null) {
-	      const key = `${file.trim()}:${lineNum.trim()}`;
-	      rowMap.set(key, { priority, action, approval });
-	    }
-	  }
-	  const planItems = findings.map(f => {
-	    const key = `${f.file}:${f.line}`;
-	    const tableEntry = rowMap.get(key) || {};
-	    let priority = tableEntry.priority ?? null;
-	    let action   = tableEntry.action   ?? null;
-	    let approval = tableEntry.approval ?? null;
-	    // Security rule: force approval to "Required" if finding involves eval
-	    const issueLower = (f.issue || '').toLowerCase();
-	    const codeUsesEval = (f.code || '').includes('eval(');
-	    if (issueLower.includes('eval') || codeUsesEval) {
-	      approval = 'Required';
-	    }
-	    // Ensure no null or empty priority, action or approval
-	    if (priority === null || priority === '') priority = 'Medium';
-	    if (action === null || action === '') action = 'Review manually';
-	    if (approval === null || approval === '') approval = 'Required';
-	    return {
-	      file: f.file,
-	      line: f.line,
-	      issue: f.issue,
-	      priority,
-      action,
-      approval
-    };
-	  });
-	  fs.writeFileSync(
-	    path.join(process.cwd(), "plan.json"),
-	    JSON.stringify(planItems, null, 2)
-	  );
-	  console.log(`✅ plan.json written with ${planItems.length} items.`);
-	}
-	
-  
-  if (!answer) {
-    console.log("No final plan received.");
-    console.log("The model did not return a complete plan.");
-    return;
+  if (!answer || typeof answer !== "string") {
+    logger.log("No final plan received.");
+    logger.log("The model did not return a complete plan.");
+    const plan = defaultPlan(findings, true);
+    fs.writeFileSync(planFile, JSON.stringify(plan, null, 2));
+    return plan;
   }
 
-  console.log("================================");
-  console.log("🧠 PLANNER REPAIR PLAN");
-  console.log("================================\n");
-  console.log("Planner response processed. See plan.json for the generated repair plan.");
+  const plan = parsePlan(answer, findings);
 
-  console.log("\nPlanner finished.");
+  fs.writeFileSync(planFile, JSON.stringify(plan, null, 2));
+
+  if (!answer.match(/^\|[^\r\n]*\|(?:\r?\n\|[^\r\n]*\|)+/m)) {
+    logger.log("No Markdown table found. Items marked for manual review.");
+  } else {
+    logger.log(`✅ plan.json written with ${plan.length} items.`);
+  }
+
+  logger.log("\nPlanner finished.");
+  return plan;
 }
 
-createPlan().catch(error => {
-  console.error("Planner failed:", error.message);
-});
+const isMain =
+  process.argv[1] &&
+  path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isMain) {
+  createPlan().catch(error => {
+    console.error("Planner failed:", error.message);
+    process.exitCode = 1;
+  });
+}

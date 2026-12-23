@@ -273,7 +273,7 @@ function locateVerifiedLine(filePath, reportedLine, issue) {
 // PROPOSAL GENERATION
 // ============================================================
 
-function generateProposedDiff(item, filePath, actualLine) {
+export function generateProposedDiff(item, filePath, actualLine) {
   if (!isWithinRepo(filePath)) {
     return {
       patch: null,

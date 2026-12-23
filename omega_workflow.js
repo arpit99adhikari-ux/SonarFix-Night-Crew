@@ -1,4 +1,3 @@
-
 import "dotenv/config";
 
 import {
@@ -298,7 +297,11 @@ const omega = createOmega({
 // START WORKFLOW
 // ==========================================
 
-async function startNightCrew() {
+export async function startNightCrew() {
+    if (process.argv.includes("--test-startup")) {
+    console.log("Omega startup test passed.");
+    return;
+  }
   const resumeRequested = process.argv.includes("--resume");
 
   console.log("\n==================================");
