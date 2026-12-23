@@ -83,7 +83,7 @@ Rules:
   const data = await response.json();
 
   if (!response.ok) {
-    console.log("NVIDIA API error:", safeLog(data));
+    console.log("NVIDIA API request failed. Details were not printed for security.");
     // Write plan.json with default values
     const defaultPlanItems = findings.map(f => ({
       file: f.file,
@@ -213,14 +213,14 @@ Rules:
   
   if (!answer) {
     console.log("No final plan received.");
-    console.log("Finish reason:", safeLog(data.choices?.[0]?.finish_reason));
+    console.log("The model did not return a complete plan.");
     return;
   }
 
   console.log("================================");
   console.log("🧠 PLANNER REPAIR PLAN");
   console.log("================================\n");
-  console.log(safeLog(answer));
+  console.log("Planner response processed. See plan.json for the generated repair plan.");
 
   console.log("\nPlanner finished.");
 }
