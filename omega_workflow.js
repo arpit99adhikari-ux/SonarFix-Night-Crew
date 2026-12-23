@@ -389,4 +389,4 @@ async function startNightCrew() {
   }
 }
 
-startNightCrew();
+void startNightCrew();
