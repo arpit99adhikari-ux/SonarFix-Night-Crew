@@ -1,10 +1,19 @@
-
 import "dotenv/config";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const IGNORED_FOLDERS = new Set(["node_modules", ".git", "dist", "build"]);
+const IGNORED_FOLDERS = new Set([
+  "node_modules",
+  ".git",
+  "dist",
+  "build",
+  "coverage",
+  "tests",
+  "runs",
+  "reports",
+  "omega-tool-journals"
+]);
 
 const CHECKS = [
   { pattern: /\bconsole\s*\.\s*log\s*\(/, issue: "Console log found" },
@@ -164,7 +173,7 @@ export async function analyseFinding(
 
 export async function startScout({
   workspaceRoot = process.cwd(),
-  projectPath = process.argv[2] || ".",
+  projectPath = process.argv[2] || "demo-project",
   apiKey = process.env.NVIDIA_API_KEY,
   fetchImpl = fetch,
   logger = console

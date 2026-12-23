@@ -54,7 +54,7 @@ The Supervisor manages execution cycles and maintains a session journal. It supp
 
 ### Requirements
 
-- Node.js
+- Node.js 22.18 or newer (required by Omega packages)
 - npm
 - An NVIDIA API key
 
@@ -153,7 +153,7 @@ The following screenshots are stored in the reports folder as supporting project
 
 ```text
 SonarFix-Night-Crew/
-├── demo-repo/
+├── demo-project/
 │   ├── app.js
 │   └── findings.json
 ├── reports/
@@ -168,6 +168,11 @@ SonarFix-Night-Crew/
 ├── reporter.js
 ├── omega_workflow.js
 ├── supervisor.js
+├── tests/
+│   ├── scout.test.js
+│   ├── planner.test.js
+│   ├── fixer.test.js
+│   └── reporter.test.js
 ├── plan.json
 ├── package.json
 ├── package-lock.json
