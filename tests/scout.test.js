@@ -1,4 +1,3 @@
-
 import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -162,50 +161,83 @@ test("analyseFinding handles a successful NVIDIA response", async () => {
 });
 
 test("analyseFinding handles an unsuccessful API response", async () => {
+  const messages = [];
+  const logger = {
+    log: (...args) => messages.push(args.join(" ")),
+    error: (...args) => messages.push(args.join(" ")),
+    warn() {}
+  };
+
   await analyseFinding(
     { issue: "Test issue" },
     0,
     1,
     {
       apiKey: "test-key",
-      logger: quietLogger(),
+      logger,
       fetchImpl: async () => ({
         ok: false,
         json: async () => ({})
       })
     }
   );
+
+  assert.ok(messages.some(message =>
+    message.includes("NVIDIA API request failed")
+  ));
 });
 
 test("analyseFinding handles an empty answer", async () => {
+  const messages = [];
+  const logger = {
+    log: (...args) => messages.push(args.join(" ")),
+    error: (...args) => messages.push(args.join(" ")),
+    warn() {}
+  };
+
   await analyseFinding(
     { issue: "Test issue" },
     0,
     1,
     {
       apiKey: "test-key",
-      logger: quietLogger(),
+      logger,
       fetchImpl: async () => ({
         ok: true,
         json: async () => ({ choices: [] })
       })
     }
   );
+
+  assert.ok(messages.some(message =>
+    message.includes("No final answer received")
+  ));
 });
 
 test("analyseFinding handles a network error", async () => {
+  const messages = [];
+  const logger = {
+    log: (...args) => messages.push(args.join(" ")),
+    error: (...args) => messages.push(args.join(" ")),
+    warn() {}
+  };
+
   await analyseFinding(
     { issue: "Test issue" },
     0,
     1,
     {
       apiKey: "test-key",
-      logger: quietLogger(),
+      logger,
       fetchImpl: async () => {
         throw new Error("Test network error");
       }
     }
   );
+
+  assert.ok(messages.some(message =>
+    message.includes("AI analysis failed")
+  ));
 });
 
 test("startScout reports a missing API key without scanning", async () => {
@@ -294,7 +326,8 @@ test("startScout writes findings and uses the injected API", async () => {
     fs.rmSync(root, { recursive: true, force: true });
   }
 });
-test("scanFile ignores directories and symbolic links", () => {
+
+test("scanFile ignores directories", () => {
   const root = makeTempDir();
   const findings = [];
 
@@ -359,7 +392,12 @@ test("startScout handles an empty project", async () => {
 });
 
 test("analyseFinding handles an invalid JSON response", async () => {
-  const logger = quietLogger();
+  const messages = [];
+  const logger = {
+    log: (...args) => messages.push(args.join(" ")),
+    error: (...args) => messages.push(args.join(" ")),
+    warn() {}
+  };
 
   await analyseFinding(
     { issue: "Test issue" },
@@ -376,4 +414,8 @@ test("analyseFinding handles an invalid JSON response", async () => {
       })
     }
   );
+
+  assert.ok(messages.some(message =>
+    message.includes("AI analysis failed")
+  ));
 });
