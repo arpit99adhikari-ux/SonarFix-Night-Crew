@@ -1,10 +1,12 @@
+
 {
   "name": "sonarfix-night-crew",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "An AI-powered autonomous code quality and repair workflow",
+  "main": "supervisor.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test",
+    "test:coverage": "node --test --experimental-test-coverage"
   },
   "keywords": [],
   "author": "",
