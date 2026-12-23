@@ -12,7 +12,7 @@ const apiKey = process.env.NVIDIA_API_KEY;
 
 function safeLog(value) {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  return String(text ?? "").replaceAll("\\r", " ").replaceAll("\\n", " ").replaceAll("\\t", " ");
+  return String(text ?? "").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(9), " ");
 }
 
 async function createPlan() {
@@ -134,7 +134,7 @@ Rules:
 	}
 
 	// 1️⃣ Locate the Markdown table in the answer text
-	const tableMatch = answer.match(/\|[^\n]*\|[\s\S]*?\|\s*\n/);
+	const tableMatch = answer.match(/^\|[^\r\n]*\|(?:\r?\n\|[^\r\n]*\|)+/m);
 	if (!tableMatch) {
 	  const fallbackItems = findings.map(f => ({
 	    file: f.file,
