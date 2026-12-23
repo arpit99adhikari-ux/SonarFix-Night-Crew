@@ -6,7 +6,7 @@
   "main": "supervisor.js",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage"
+    "test:coverage": "npx --yes c8 --reporter=lcov --reporter=text node --test"
   },
   "keywords": [],
   "author": "",
