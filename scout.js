@@ -7,6 +7,11 @@ const requestedProject = process.argv[2] || ".";
 const IGNORED_FOLDERS = new Set(["node_modules", ".git", "dist", "build"]);
 const findings = [];
 
+function safeLog(value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  return String(text ?? "").replaceAll("\\r", " ").replaceAll("\\n", " ").replaceAll("\\t", " ");
+}
+
 function safeResolve(base, requestedPath) {
   if (typeof requestedPath !== "string" || requestedPath.length === 0) {
     throw new Error("A valid path is required.");
@@ -103,7 +108,7 @@ async function analyseFinding(finding, index) {
     });
     const data = await response.json();
     if (!response.ok) {
-      console.error("NVIDIA API error:", data);
+      console.error("NVIDIA API error:", safeLog(data));
       return;
     }
     const answer = data.choices?.[0]?.message?.content;
@@ -113,7 +118,7 @@ async function analyseFinding(finding, index) {
     }
     console.log(`\\n--- Finding ${index + 1}: ${finding.issue} ---`);
     console.log(`Location: ${finding.file}:${finding.line}`);
-    console.log(answer);
+    console.log(safeLog(answer));
   } catch (error) {
     console.error("AI analysis failed:", error.message);
   }
