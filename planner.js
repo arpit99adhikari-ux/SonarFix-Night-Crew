@@ -90,7 +90,21 @@ function parsePlan(answer, findings) {
   }
 
   return findings.map(f => {
-    const entry = rowMap.get(`${f.file}:${f.line}`) || {};
+    const entry = rowMap.get(`${f.file}:${f.line}`);
+
+    // A partial model table must never make an omitted finding look
+    // like a reviewed, actionable plan item.
+    if (!entry) {
+      return {
+        file: f.file,
+        line: f.line,
+        issue: f.issue,
+        priority: null,
+        action: "Review manually; Planner omitted this finding.",
+        approval: "Required",
+        manualReview: true
+      };
+    }
 
     let priority = entry.priority || "Medium";
     let action = entry.action || "Review manually";
