@@ -94,17 +94,14 @@ test("scanDirectory scans source files and skips ignored folders", () => {
 
   try {
     fs.mkdirSync(path.join(root, "src"));
-    fs.mkdirSync(path.join(root, "node_modules"));
+    for (const folder of ["node_modules", "coverage", "tests", "runs", "reports", "omega-tool-journals"]) {
+      fs.mkdirSync(path.join(root, folder));
+      fs.writeFileSync(path.join(root, folder, "ignored.js"), "debugger;", "utf8");
+    }
 
     fs.writeFileSync(
       path.join(root, "src", "app.js"),
       'console.log("found");',
-      "utf8"
-    );
-
-    fs.writeFileSync(
-      path.join(root, "node_modules", "ignored.js"),
-      "debugger;",
       "utf8"
     );
 
