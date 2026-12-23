@@ -108,7 +108,7 @@ async function analyseFinding(finding, index) {
     });
     const data = await response.json();
     if (!response.ok) {
-      console.error("NVIDIA API error:", safeLog(data));
+      console.error("NVIDIA API request failed. Response details were not printed for security.");
       return;
     }
     const answer = data.choices?.[0]?.message?.content;
@@ -116,9 +116,9 @@ async function analyseFinding(finding, index) {
       console.log("No final answer received.");
       return;
     }
-    console.log(`\\n--- Finding ${index + 1}: ${finding.issue} ---`);
-    console.log(`Location: ${finding.file}:${finding.line}`);
-    console.log(safeLog(answer));
+    console.log(`\\nAI analysis completed for finding ${index + 1}.`);
+    
+    console.log("Analysis generated successfully.");
   } catch (error) {
     console.error("AI analysis failed:", error.message);
   }
