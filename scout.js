@@ -9,7 +9,7 @@ const findings = [];
 
 function safeLog(value) {
   const text = typeof value === "string" ? value : JSON.stringify(value);
-  return String(text ?? "").replaceAll("\\r", " ").replaceAll("\\n", " ").replaceAll("\\t", " ");
+  return String(text ?? "").replaceAll(String.fromCharCode(13), " ").replaceAll(String.fromCharCode(10), " ").replaceAll(String.fromCharCode(9), " ");
 }
 
 function safeResolve(base, requestedPath) {
