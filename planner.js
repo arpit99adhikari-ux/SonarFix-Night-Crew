@@ -10,6 +10,11 @@ const FINDINGS_FILE = path.join(
 
 const apiKey = process.env.NVIDIA_API_KEY;
 
+function safeLog(value) {
+  const text = typeof value === "string" ? value : JSON.stringify(value);
+  return String(text ?? "").replaceAll("\\r", " ").replaceAll("\\n", " ").replaceAll("\\t", " ");
+}
+
 async function createPlan() {
   if (!apiKey) {
     console.log("NVIDIA API key not found.");
@@ -78,7 +83,7 @@ Rules:
   const data = await response.json();
 
   if (!response.ok) {
-    console.log("NVIDIA API error:", data);
+    console.log("NVIDIA API error:", safeLog(data));
     // Write plan.json with default values
     const defaultPlanItems = findings.map(f => ({
       file: f.file,
@@ -208,14 +213,14 @@ Rules:
   
   if (!answer) {
     console.log("No final plan received.");
-    console.log("Finish reason:", data.choices?.[0]?.finish_reason);
+    console.log("Finish reason:", safeLog(data.choices?.[0]?.finish_reason));
     return;
   }
 
   console.log("================================");
   console.log("🧠 PLANNER REPAIR PLAN");
   console.log("================================\n");
-  console.log(answer);
+  console.log(safeLog(answer));
 
   console.log("\nPlanner finished.");
 }
