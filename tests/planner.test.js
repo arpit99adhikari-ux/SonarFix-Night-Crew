@@ -61,6 +61,30 @@ test("Planner handles findings that are not an array", async () => {
   assert.equal(result, null);
 });
 
+test("Planner marks findings omitted from a partial table for manual review", async () => {
+  const root = setup([
+    { file: "app.js", line: 5, issue: "Console log found" },
+    { file: "app.js", line: 10, issue: "Debugger statement found" }
+  ]);
+
+  const answer = `| File | Line | Priority | Action | Approval |
+| --- | --- | --- | --- | --- |
+| app.js | 5 | High | Review logging | Not required |`;
+
+  const result = await createPlan({
+    workspaceRoot: root,
+    apiKey: "fake",
+    fetchImpl: fakeFetch({ choices: [{ message: { content: answer } }] }),
+    logger
+  });
+
+  assert.equal(result.length, 2);
+  assert.equal(result[0].approval, "Not required");
+  assert.equal(result[1].approval, "Required");
+  assert.equal(result[1].manualReview, true);
+  assert.equal(result[1].priority, null);
+});
+
 test("Planner creates a plan from a valid Markdown table", async () => {
   const root = setup([
     { file: "app.js", line: 5, issue: "Console log found" },
